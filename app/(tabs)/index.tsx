@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Alert,
   Image,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -35,6 +36,7 @@ export default function HomeScreen() {
   const [cart, setCart] = useState<any[]>([]);
   const [payment, setPayment] = useState('EVC Plus');
   const [orderType, setOrderType] = useState('Pickup');
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [notifications, setNotifications] = useState([
     '☕ Welcome to Onkod Coffee Mobile App',
     '🎁 Earn 10 points for every $1 spent',
@@ -122,6 +124,37 @@ export default function HomeScreen() {
     setScreen('success');
   };
 
+  const ProductModal = () =>
+    selectedProduct ? (
+      <Modal visible transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Image source={{ uri: selectedProduct.image }} style={styles.modalImage} />
+
+            <Text style={styles.modalTitle}>{selectedProduct.name}</Text>
+            <Text style={styles.modalPrice}>${selectedProduct.price}</Text>
+            <Text style={styles.modalDescription}>
+              Premium fresh item prepared by Onkod Coffee.
+            </Text>
+
+            <Pressable
+              style={styles.mainBtn}
+              onPress={() => {
+                addToCart(selectedProduct);
+                setSelectedProduct(null);
+              }}
+            >
+              <Text style={styles.btnText}>Add To Cart</Text>
+            </Pressable>
+
+            <Pressable onPress={() => setSelectedProduct(null)}>
+              <Text style={styles.closeText}>Close</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    ) : null;
+
   if (screen === 'welcome') {
     return (
       <View style={styles.centerPage}>
@@ -207,9 +240,13 @@ export default function HomeScreen() {
               </View>
 
               <View style={styles.qtyBox}>
-                <Pressable onPress={() => changeQty(item.id, -1)}><Text style={styles.qtyBtn}>−</Text></Pressable>
+                <Pressable onPress={() => changeQty(item.id, -1)}>
+                  <Text style={styles.qtyBtn}>−</Text>
+                </Pressable>
                 <Text style={styles.qty}>{item.qty}</Text>
-                <Pressable onPress={() => changeQty(item.id, 1)}><Text style={styles.qtyBtn}>+</Text></Pressable>
+                <Pressable onPress={() => changeQty(item.id, 1)}>
+                  <Text style={styles.qtyBtn}>+</Text>
+                </Pressable>
               </View>
             </View>
           ))}
@@ -269,15 +306,11 @@ export default function HomeScreen() {
         <View style={styles.summary}>
           <Text style={styles.itemName}>Method: {payment}</Text>
           <Text style={styles.itemName}>Amount: ${total.toFixed(2)}</Text>
-          {payment !== 'Cash' && <Text style={styles.muted}>Send payment to: 61XXXXXXX</Text>}
+          {payment !== 'Cash' && <Text style={styles.muted}>Payment integration will be connected later.</Text>}
         </View>
 
-        {payment !== 'Cash' && (
-          <TextInput style={styles.input} placeholder="Transaction reference" />
-        )}
-
         <Pressable style={styles.mainBtn} onPress={finishPayment}>
-          <Text style={styles.btnText}>{payment === 'Cash' ? 'Place Order' : 'Confirm Payment'}</Text>
+          <Text style={styles.btnText}>{payment === 'Cash' ? 'Place Order' : 'Pay Now'}</Text>
         </Pressable>
 
         <BottomNav setScreen={setScreen} />
@@ -351,8 +384,12 @@ export default function HomeScreen() {
           <Text style={styles.greeting}>Hello {name}</Text>
           <Text style={styles.headerSub}>Welcome to Onkod Coffee</Text>
           <View style={styles.headerIcons}>
-            <Pressable onPress={() => setScreen('notifications')}><Text style={styles.icon}>🔔</Text></Pressable>
-            <Pressable onPress={() => setScreen('profile')}><Text style={styles.icon}>👤</Text></Pressable>
+            <Pressable onPress={() => setScreen('notifications')}>
+              <Text style={styles.icon}>🔔</Text>
+            </Pressable>
+            <Pressable onPress={() => setScreen('profile')}>
+              <Text style={styles.icon}>👤</Text>
+            </Pressable>
           </View>
         </View>
 
@@ -373,14 +410,14 @@ export default function HomeScreen() {
 
         <View style={styles.grid}>
           {filtered.map((item) => (
-            <View style={styles.product} key={item.id}>
+            <Pressable style={styles.product} key={item.id} onPress={() => setSelectedProduct(item)}>
               <Image source={{ uri: item.image }} style={styles.productImage} />
               <Text style={styles.itemName}>{item.name}</Text>
               <Text style={styles.price}>${item.price}</Text>
               <Pressable style={styles.addBtn} onPress={() => addToCart(item)}>
                 <Text style={styles.btnText}>Add</Text>
               </Pressable>
-            </View>
+            </Pressable>
           ))}
         </View>
       </ScrollView>
@@ -392,6 +429,7 @@ export default function HomeScreen() {
         </Pressable>
       )}
 
+      <ProductModal />
       <BottomNav setScreen={setScreen} />
     </View>
   );
@@ -410,18 +448,18 @@ function BottomNav({ setScreen }: any) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#F7F4EF', paddingBottom: 85 },
-  centerPage: { flex: 1, backgroundColor: '#F7F4EF', justifyContent: 'center', padding: 28 },
+  page: { flex: 1, backgroundColor: '#F6EFE7', paddingBottom: 85 },
+  centerPage: { flex: 1, backgroundColor: '#F6EFE7', justifyContent: 'center', padding: 28 },
   bigLogo: { fontSize: 64, textAlign: 'center' },
-  title: { fontSize: 32, fontWeight: 'bold', color: '#8B4513', textAlign: 'center', marginTop: 15 },
+  title: { fontSize: 32, fontWeight: 'bold', color: '#6B1400', textAlign: 'center', marginTop: 15 },
   subtitle: { textAlign: 'center', color: '#555', marginVertical: 15 },
-  pageTitle: { fontSize: 30, fontWeight: 'bold', color: '#8B4513', margin: 20 },
+  pageTitle: { fontSize: 30, fontWeight: 'bold', color: '#6B1400', margin: 20 },
   input: { backgroundColor: '#fff', marginHorizontal: 18, marginBottom: 12, padding: 15, borderRadius: 14 },
-  mainBtn: { backgroundColor: '#8B4513', padding: 15, borderRadius: 14, alignItems: 'center', margin: 18 },
+  mainBtn: { backgroundColor: '#6B1400', padding: 15, borderRadius: 14, alignItems: 'center', margin: 18 },
   outlineBtn: { padding: 15, alignItems: 'center' },
-  outlineText: { color: '#8B4513', fontWeight: 'bold' },
+  outlineText: { color: '#6B1400', fontWeight: 'bold' },
   btnText: { color: '#fff', fontWeight: 'bold' },
-  header: { backgroundColor: '#8B4513', padding: 28, paddingTop: 45, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
+  header: { backgroundColor: '#6B1400', padding: 28, paddingTop: 45, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
   greeting: { color: '#fff', fontSize: 28, fontWeight: 'bold' },
   headerSub: { color: '#fff', marginTop: 5 },
   headerIcons: { flexDirection: 'row', justifyContent: 'flex-end', gap: 20 },
@@ -429,37 +467,45 @@ const styles = StyleSheet.create({
   muted: { color: '#666', marginTop: 5 },
   branchBox: { backgroundColor: '#FFF1D8', margin: 18, padding: 18, borderRadius: 16 },
   branchCard: { backgroundColor: '#fff', margin: 18, padding: 18, borderRadius: 16 },
-  branchActive: { backgroundColor: '#FFF1D8', margin: 18, padding: 18, borderRadius: 16, borderWidth: 2, borderColor: '#8B4513' },
+  branchActive: { backgroundColor: '#FFF1D8', margin: 18, padding: 18, borderRadius: 16, borderWidth: 2, borderColor: '#6B1400' },
   branchTitle: { fontSize: 18, fontWeight: 'bold' },
   search: { backgroundColor: '#fff', margin: 18, padding: 15, borderRadius: 14 },
   chip: { backgroundColor: '#E7E0D8', paddingHorizontal: 25, paddingVertical: 10, borderRadius: 25, marginRight: 10 },
-  chipActive: { backgroundColor: '#8B4513', paddingHorizontal: 25, paddingVertical: 10, borderRadius: 25, marginRight: 10 },
+  chipActive: { backgroundColor: '#6B1400', paddingHorizontal: 25, paddingVertical: 10, borderRadius: 25, marginRight: 10 },
   chipText: { color: '#111', fontWeight: '600' },
   chipTextActive: { color: '#fff', fontWeight: 'bold' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', padding: 14 },
   product: { width: '48%', backgroundColor: '#fff', padding: 12, borderRadius: 16, marginBottom: 16 },
   productImage: { width: '100%', height: 125, borderRadius: 14 },
   itemName: { fontSize: 17, fontWeight: 'bold', marginTop: 8 },
-  price: { color: '#8B4513', fontWeight: 'bold', marginTop: 4 },
-  addBtn: { backgroundColor: '#8B4513', padding: 10, borderRadius: 12, alignItems: 'center', marginTop: 10 },
-  floatingCart: { position: 'absolute', bottom: 88, left: 18, right: 18, backgroundColor: '#8B4513', padding: 16, borderRadius: 18, flexDirection: 'row', justifyContent: 'space-between' },
+  price: { color: '#6B1400', fontWeight: 'bold', marginTop: 4 },
+  addBtn: { backgroundColor: '#6B1400', padding: 10, borderRadius: 12, alignItems: 'center', marginTop: 10 },
+  floatingCart: { position: 'absolute', bottom: 88, left: 18, right: 18, backgroundColor: '#6B1400', padding: 16, borderRadius: 18, flexDirection: 'row', justifyContent: 'space-between' },
   floatingText: { color: '#fff', fontWeight: 'bold' },
   floatingCheckout: { color: '#FFD700', fontWeight: 'bold' },
   nav: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 75, backgroundColor: '#fff', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' },
   navItem: { textAlign: 'center', fontSize: 12 },
   cartItem: { backgroundColor: '#fff', marginHorizontal: 18, marginBottom: 12, padding: 16, borderRadius: 16, flexDirection: 'row', alignItems: 'center' },
   qtyBox: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  qtyBtn: { backgroundColor: '#8B4513', color: '#fff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, fontWeight: 'bold' },
+  qtyBtn: { backgroundColor: '#6B1400', color: '#fff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, fontWeight: 'bold' },
   qty: { fontWeight: 'bold' },
   bottomPanel: { backgroundColor: '#fff', paddingTop: 10 },
   total: { fontSize: 24, fontWeight: 'bold', marginHorizontal: 18 },
   label: { marginHorizontal: 18, marginTop: 18, marginBottom: 8, fontWeight: 'bold', fontSize: 18 },
   option: { backgroundColor: '#fff', padding: 16, marginHorizontal: 18, marginBottom: 10, borderRadius: 14 },
-  optionActive: { backgroundColor: '#8B4513', padding: 16, marginHorizontal: 18, marginBottom: 10, borderRadius: 14 },
+  optionActive: { backgroundColor: '#6B1400', padding: 16, marginHorizontal: 18, marginBottom: 10, borderRadius: 14 },
   optionText: { fontWeight: 'bold' },
   summary: { backgroundColor: '#fff', margin: 18, padding: 18, borderRadius: 16 },
-  rewardCard: { backgroundColor: '#8B4513', margin: 18, padding: 22, borderRadius: 18 },
+  rewardCard: { backgroundColor: '#6B1400', margin: 18, padding: 22, borderRadius: 18 },
   rewardPoints: { color: '#FFD700', fontSize: 42, fontWeight: 'bold' },
   rewardText: { color: '#fff', marginTop: 8 },
   notification: { backgroundColor: '#fff', marginHorizontal: 18, marginBottom: 10, padding: 15, borderRadius: 14 },
+
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },
+  modalContent: { backgroundColor: '#fff', borderRadius: 25, padding: 20 },
+  modalImage: { width: '100%', height: 220, borderRadius: 20 },
+  modalTitle: { fontSize: 28, fontWeight: 'bold', marginTop: 15 },
+  modalPrice: { fontSize: 22, color: '#6B1400', marginTop: 8, fontWeight: 'bold' },
+  modalDescription: { marginTop: 10, color: '#666', lineHeight: 22 },
+  closeText: { textAlign: 'center', marginTop: 15, color: '#777', fontSize: 16 },
 });
